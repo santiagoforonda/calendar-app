@@ -1,11 +1,13 @@
 import { addHours, differenceInSeconds } from "date-fns";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import 'sweetalert2/src/sweetalert2.scss';
 import Modal from "react-modal"
 import DatePicker, { registerLocale } from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { es } from "date-fns/locale";
 import Swal from "sweetalert2";
+import { useUiStore } from "../../hooks/useUIStore";
+import { useCalendarStore } from "../../hooks/useCalendarStore";
 
 registerLocale("es", es);
 const customStyles = {
@@ -25,9 +27,12 @@ Modal.setAppElement("#root");
 
 export const CalendarModal = () => {
 
+    const {isDateModalOpen,closeDateModal} = useUiStore();
+    const {activeEvent,startSavingEvent} = useCalendarStore();
+
     const [formValues, setFormValues] = useState({
-        title: "Santiago",
-        notes: "Foronda",
+        title: "",
+        notes: "",
         start: new Date(),
         end: addHours(new Date(), 2)
     });
@@ -46,8 +51,14 @@ export const CalendarModal = () => {
     }
 
 
-    const onCloseModal = () => {
+    useEffect(()=>{
+        if(activeEvent !== null){
+            setFormValues({...activeEvent});        
+        }
+    },[activeEvent]);
 
+    const onCloseModal = () => {
+        closeDateModal();
     }
 
     const onDateChange = (event: any, changing: string) => {
@@ -56,7 +67,7 @@ export const CalendarModal = () => {
         });
     }
 
-    const onSubmit = (event) => {
+    const onSubmit = async (event) => {
         event.preventDefault();
         setFormSubmitted(true);
 
@@ -71,10 +82,14 @@ export const CalendarModal = () => {
             Swal.fire("Titulo incorrecto");
             return;
         }
+
+        await startSavingEvent(formValues);
+        closeDateModal();
+        setFormSubmitted(false);
     }
 
     return (
-        <Modal className="modal" overlayClassName="modal-fondo" closeTimeoutMS={200} isOpen={true} onRequestClose={onCloseModal} style={customStyles}>
+        <Modal className="modal" overlayClassName="modal-fondo" closeTimeoutMS={200} isOpen={isDateModalOpen} onRequestClose={onCloseModal} style={customStyles}>
             <h1> Nuevo evento </h1>
             <hr />
             <form onSubmit={onSubmit} className="container">

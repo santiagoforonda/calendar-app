@@ -8,10 +8,16 @@ import { NavBar } from "../components/NavBar"
 import { Calendar, type View } from "react-big-calendar";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import { CalendarModal } from "../components/CalendarModal";
+import { useUiStore } from "../../hooks/useUIStore";
+import { useCalendarStore } from "../../hooks/useCalendarStore";
+import { FabAddNew } from "../components/FabAddNew";
+import { FabDelete } from "../components/FabDelete";
 
 
 export const CalendarPage = () => {
 
+  const {openDateModal} = useUiStore();
+  const { events,setActiveEvent} = useCalendarStore();
 
   const [lastView,setLastView] = useState(localStorage.getItem("view") || "week");;
 
@@ -26,11 +32,11 @@ export const CalendarPage = () => {
   };
 
   const onDoubleClick =(event:SyntheticEvent<HTMLElement>)=>{
-
+    openDateModal();
   }
 
   const onSelect=(event:SyntheticEvent<HTMLElement, Event>)=>{
-
+    setActiveEvent(event);
   }
 
   const opnViewChanged =(event:View)=>{
@@ -59,6 +65,8 @@ export const CalendarPage = () => {
       onView={opnViewChanged}
     />
     <CalendarModal></CalendarModal>
+    <FabAddNew></FabAddNew>
+    <FabDelete></FabDelete>
     </>
     
   )
